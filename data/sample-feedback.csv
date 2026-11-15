@@ -1,0 +1,61 @@
+text,source,rating,date
+"Uygulamayı kapatınca zamanlayıcı duruyor, arka planda çalışmıyor. Pomodoro yarıda kalıyor.",app_store,2,03.11.2026
+"Telefonu kilitleyince sayaç sıfırlanıyor, çok sinir bozucu.",play_store,1,03.11.2026
+"Arka plana alınca odak süresi kayboluyor, istatistiğe de yazılmıyor.",play_store,2,04.11.2026
+"Zamanlayıcı başka uygulamaya geçince donuyor, geri dönünce kaldığı yerden devam etmiyor.",app_store,2,05.11.2026
+"Bildirimden zamanlayıcıyı durdurabilsem harika olurdu ama şu an arka planda tamamen kapanıyor.",support,,06.11.2026
+"Telefonumu değiştirdim, tüm ders planlarım silindi. Yedekleme yok mu?",support,1,02.11.2026
+"Tablet ile telefon arasında senkronizasyon çalışmıyor, iki cihazda farklı görevler var.",app_store,2,04.11.2026
+"Dün girdiğim görevler bugün kaybolmuş. Verilerim nereye gitti?",play_store,1,05.11.2026
+"Senkronizasyon bazen saatlerce gecikiyor, bilgisayardan eklediğim ders telefona gelmiyor.",survey,2,07.11.2026
+"Güncellemeden sonra çalışma geçmişim silindi, 3 aylık istatistik gitti.",play_store,1,08.11.2026
+"Keşke internet yokken de kullanabilsem, kütüphanede wifi çekmiyor.",survey,3,01.11.2026
+"Çevrimdışı mod eklense çok iyi olur, metroda plan bakamıyorum.",app_store,4,02.11.2026
+"İnternet olmadan uygulama açılmıyor bile, offline destek şart.",play_store,2,06.11.2026
+"Uçakta çalışırken kullanmak istiyorum, çevrimdışı çalışma seçeneği olmalı.",survey,3,09.11.2026
+"Google Takvim ile entegrasyon olsa sınav tarihlerimi otomatik çekebilirdim.",survey,4,01.11.2026
+"Okulun ders programını takvimden içe aktarma özelliği istiyorum.",app_store,4,03.11.2026
+"Outlook takvimi desteği eklenebilir mi? Üniversite hesabım Outlook'ta.",support,,05.11.2026
+"Takvim senkronizasyonu olmadığı için her şeyi iki kere giriyorum.",survey,3,08.11.2026
+"Premium çok pahalı, öğrenci indirimi olmalı.",play_store,2,02.11.2026
+"Aylık 149 TL bir öğrenci için fazla, yıllık plan daha ucuz olsa alırdım.",survey,3,04.11.2026
+"Ücretsiz sürümde sadece 3 ders eklenebiliyor, bu çok kısıtlayıcı.",app_store,2,06.11.2026
+"Abonelik iptal etmek çok zor, ödeme sayfasını bulamadım.",support,1,07.11.2026
+"Fiyatlar yükseldi ama yeni özellik gelmedi, premium'u bıraktım.",play_store,2,10.11.2026
+"Karanlık mod yok mu? Gece çalışırken gözlerim yoruluyor.",app_store,4,01.11.2026
+"Gece kullanımı için karanlık tema eklense süper olur.",play_store,4,05.11.2026
+"Karanlık mod desteği gelirse 5 yıldız veririm.",app_store,3,09.11.2026
+"Çok fazla bildirim geliyor, her 10 dakikada bir hatırlatma bıktırdı.",play_store,2,03.11.2026
+"Bildirim ayarları karışık, hangi hatırlatmayı kapatacağımı bulamadım.",support,2,04.11.2026
+"Motivasyon bildirimleri gereksiz, sadece ders hatırlatması istiyorum.",survey,3,06.11.2026
+"Sessiz saat ayarı olsa gece bildirim gelmez.",survey,3,08.11.2026
+"Uygulama pili çok hızlı bitiriyor, telefon ısınıyor.",play_store,2,02.11.2026
+"Arka planda çok fazla şarj harcıyor, pil kullanımında ilk sırada.",play_store,2,05.11.2026
+"Açılması çok yavaş, ana sayfa 5-6 saniyede yükleniyor.",app_store,2,07.11.2026
+"İstatistik sayfası çok geç yükleniyor ve kasıyor.",play_store,2,09.11.2026
+"Google ile giriş yaparken hata veriyor, tekrar dene diyor.",play_store,1,03.11.2026
+"Şifremi sıfırlama e-postası hiç gelmiyor, hesabıma giremiyorum.",support,1,06.11.2026
+"Apple ile giriş butonu çalışmıyor, sürekli başa dönüyor.",app_store,1,08.11.2026
+"İstatistik ekranı çok karışık, hangi grafik neyi gösteriyor anlaşılmıyor.",survey,3,02.11.2026
+"Haftalık rapor güzel ama ders bazında ayrım yapamıyorum.",survey,3,05.11.2026
+"Grafiklerde yazılar çok küçük, okumak zor.",app_store,3,07.11.2026
+"Ana ekrana widget eklense zamanlayıcıyı uygulamayı açmadan başlatabilirim.",app_store,4,04.11.2026
+"iOS kilit ekranı widget'ı istiyorum, kalan süreyi görmek için.",app_store,4,08.11.2026
+"Pomodoro özelliği harika, odaklanmam gerçekten arttı. Teşekkürler!",app_store,5,01.11.2026
+"Arayüz çok temiz ve sade, kullanmayı seviyorum.",play_store,5,02.11.2026
+"Sınav haftasında hayat kurtardı, plan oluşturma çok kolay.",app_store,5,03.11.2026
+"Çalışma serisi (streak) özelliğine bayıldım, her gün açıyorum.",play_store,5,04.11.2026
+"Mükemmel bir uygulama, arkadaşlarıma da önerdim.",app_store,5,06.11.2026
+"Ders hedefi koyma ekranı çok başarılı, motivasyon veriyor.",survey,5,09.11.2026
+"Arkadaşlarla birlikte çalışma odası özelliği olsa çok güzel olurdu.",survey,4,03.11.2026
+"Grup çalışması için ortak zamanlayıcı istiyoruz, kampüste herkes kullanıyor.",survey,4,07.11.2026
+"Görev eklerken tarih seçici çok zor, kaydırarak tarih bulmak uğraştırıyor.",app_store,3,04.11.2026
+"Görevleri sürükleyip sıralayamıyorum, sıralama değiştirmek imkansız.",play_store,3,06.11.2026
+"Yeni sürümde menü yeri değişmiş, ayarları bulamadım.",app_store,2,10.11.2026
+"Uygulama İngilizce ve Türkçe karışık, bazı ekranlar çevrilmemiş.",play_store,3,05.11.2026
+"Notlarımı PDF olarak dışa aktarabilmek istiyorum.",survey,4,08.11.2026
+"Ders notlarına fotoğraf ekleme seçeneği olmalı.",survey,4,09.11.2026
+"Zamanlayıcı bittiğinde çalan ses çok yüksek ve değiştirilemiyor.",app_store,3,07.11.2026
+"Kütüphanede sessiz alarm için titreşim seçeneği eklenebilir mi?",survey,4,10.11.2026
+"Uygulama iyi ama son güncellemeden beri sürekli çöküyor.",play_store,1,11.11.2026
+"Görev tamamlayınca çöküyor, Android 15 kullanıyorum.",play_store,1,11.11.2026

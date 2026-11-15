@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Feedback Radar
 
-## Getting Started
+Kullanıcı geri bildirimlerini (uygulama mağazası yorumları, destek talepleri, anket cevapları) LLM ile analiz eden ve
+**hangi sorunun önce çözülmesi gerektiğini RICE çerçevesiyle sıralayan** bir ürün yönetimi aracı.
 
-First, run the development server:
+> _An LLM-powered product tool that clusters user feedback into themes and ranks them with the RICE framework._
+
+![Feedback Radar dashboard: RICE'a göre sıralı temalar ve kategori bazında duygu dağılımı](docs/dashboard.png)
+
+<sub>Görüntü, örnek veri anahtar kelime tabanlı (heuristic) motorla analiz edilerek alındı.</sub>
+
+## Neden?
+
+Bir ürün yöneticisi her hafta yüzlerce yorum alır ama hepsini okuyup "en çok kimi, ne kadar etkileyen sorun hangisi?"
+sorusunu cevaplamak saatler sürer. Sonuçta öncelikler genelde en son okunan ya da en yüksek sesle söylenen yoruma göre
+belirlenir. Feedback Radar bu okumayı LLM'e yaptırır, sıralamayı ise şeffaf ve tartışılabilir bir formüle (RICE)
+bırakır: Model temaları bulur ve tahmin yapar, karar ve son söz ekipte kalır.
+
+## Ne yapar?
+
+1. **Topla:** CSV yükle (`text`/`yorum` sütunu zorunlu; `source`, `rating`, `date` isteğe bağlı).
+2. **Anla:** Her geri bildirim için duygu (olumlu/nötr/olumsuz), kategori (hata, özellik isteği, kullanılabilirlik,
+   performans, fiyat, övgü), 15 kelimelik özet ve kısa bir konu etiketi çıkarılır.
+3. **Birleştir:** Benzer konu etiketleri en fazla 10 ürün temasında toplanır.
+4. **Önceliklendir:** Her tema için `RICE = Erişim × Etki × Güven ÷ Efor` hesaplanır. Erişim gerçek yorum
+   sayısıdır; etki, güven ve efor modelin tahminidir. PM eforu ekibin tahminiyle düzeltebilir, sıralama anında güncellenir.
+
+Örnek CSV:
+
+```csv
+text,source,rating,date
+"Telefonu kilitleyince sayaç sıfırlanıyor, çok sinir bozucu.",play_store,1,03.11.2026
+"Karanlık mod eklense süper olur.",app_store,4,05.11.2026
+```
+
+Ayraç olarak virgül veya noktalı virgül, tarih olarak `GG.AA.YYYY` veya ISO biçimi kabul edilir; en fazla 2000 satır.
+
+## Mimari
+
+```mermaid
+flowchart LR
+  CSV[CSV yükleme] -->|papaparse + doğrulama| DB[(PostgreSQL)]
+  DB --> P[Analiz pipeline'ı]
+  P -->|40'lık partiler, 3 paralel| C1[Sınıflandırma<br/>effort: low]
+  C1 --> DB
+  DB -->|etiket özetleri| C2[Tema birleştirme<br/>effort: medium]
+  C2 --> R[RICE hesaplama]
+  R --> DB
+  DB --> UI[Dashboard]
+```
+
+- **`Analyzer` arayüzü** (`src/lib/analysis/types.ts`): Pipeline hangi motorun çalıştığını bilmez.
+  - `ClaudeAnalyzer`: Anthropic SDK, Zod şemasıyla **yapılandırılmış çıktı** (`messages.parse`), reddetme durumunda
+    sunucu tarafı yedek model (`fallbacks`), token kullanımı kaydı.
+  - `HeuristicAnalyzer`: Türkçe anahtar kelime tabanlı motor. API anahtarı olmadan demo ve testler için; LLM ile
+    farkı görmek için karşılaştırma tabanı.
+- **Deterministik RICE** (`src/lib/analysis/rice.ts`): Model serbest sayı döndürse bile değerler çerçevenin ölçeğine
+  oturtulur (etki 0.25–3, güven 0.5–1, efor 0.5–20 kişi-hafta). Skor kodda hesaplanır, modelde değil.
+- **Dayanıklılık:** Model bir öğeyi atlarsa ya da var olmayan bir kimlik uydurursa öğe analiz edilmemiş kalır ve sonraki
+  çalıştırmada tekrar denenir. Her çalıştırma `AnalysisRun` kaydı bırakır (durum, hata, token).
+- **Prompt injection'a karşı:** Geri bildirim metni kullanıcı mesajında veri olarak gider; sistem talimatı metindeki
+  talimatların uygulanmamasını söyler.
+
+### Klasör yapısı
+
+```
+src/
+  app/                    Sayfalar ve server action'lar (actions.ts)
+  components/             Arayüz bileşenleri (grafik, içe aktarma paneli)
+  lib/
+    analysis/             Analiz motorları, pipeline, RICE ve yardımcılar (+ testler)
+    csv.ts                CSV ayrıştırma ve doğrulama
+    queries.ts            Dashboard sorguları
+prisma/                   Şema ve migration'lar
+data/sample-feedback.csv  Kurgusal örnek veri (60 yorum)
+```
+
+## Teknolojiler
+
+Next.js 16 (App Router, Server Actions, Cache Components) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 +
+PostgreSQL · Anthropic SDK (Claude) · Zod · Recharts · Vitest · Biome · GitHub Actions
+
+## Yerelde çalıştırma
+
+Gereksinimler: [Bun](https://bun.sh) 1.3+, Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+cp .env.example .env          # ANTHROPIC_API_KEY'i girersen Claude, boş bırakırsan heuristic motor çalışır
+bun run db:up                 # Postgres'i 5440 portunda başlatır
+bun run db:deploy             # migration'ları uygular
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`http://localhost:3000` → proje oluştur → **Örnek veriyi ekle** (kurgusal bir ders planlayıcı uygulaması için 60 yorum)
+→ **Analizi başlat**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Ortam değişkeni     | Açıklama                                   |
+| ------------------- | ------------------------------------------ |
+| `DATABASE_URL`      | PostgreSQL bağlantısı                      |
+| `ANTHROPIC_API_KEY` | Varsa analiz Claude ile yapılır            |
+| `ANALYZER`          | `claude` veya `heuristic` ile motoru zorla |
+| `ANTHROPIC_MODEL`   | Varsayılan `claude-opus-5-5`               |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Komutlar
 
-## Learn More
+```bash
+bun run test        # Vitest (ağa çıkmaz; Claude istemcisi taklit edilir)
+bun run typecheck
+bun run lint        # Biome
+bun run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Bilinen sınırlamalar
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Kimlik doğrulama yok.** Herkes proje oluşturabilir ve analiz başlatabilir. Bu yüzden herkese açık bir demoyu
+  `ANTHROPIC_API_KEY` ile yayınlamayın; anahtarsız (heuristic) modda maliyet riski yoktur.
+- **Heuristic motor konu çıkaramaz.** Anahtar kelimelerle yalnızca kategori bulur; temalar bu modda kategorilerle aynıdır.
+  "Arka planda duran zamanlayıcı" gibi somut temalar Claude modunda çıkar.
+- **Analiz istek içinde çalışır.** Birkaç bin yorumluk veri setlerinde bir arka plan iş kuyruğu gerekir.
+- Örnek veri kurgusaldır; "Odakla" gerçek bir uygulama değildir.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Yol haritası
 
-## Deploy on Vercel
+- [ ] Uygulama mağazası yorumlarını doğrudan çekme (App Store / Google Play)
+- [ ] Embedding ile anlamsal arama ve tekrar eden yorumları bulma
+- [ ] Zaman içinde tema eğilimi (bu hafta artan sorunlar)
+- [ ] Kimlik doğrulama ve çok kullanıcılı projeler
+- [ ] Message Batches API ile büyük veri setlerinde %50 daha ucuz analiz
+- [ ] Claude ve heuristic motoru etiketli bir veri setinde karşılaştıran değerlendirme (eval) betiği
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Lisans
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)
