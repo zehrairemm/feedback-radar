@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { deleteProject, updateThemeEffort } from "@/app/actions";
 import { CategoryChart } from "@/components/CategoryChart";
 import { ImportPanel } from "@/components/ImportPanel";
+import { ScreenshotGallery } from "@/components/ScreenshotGallery";
+import { ScreenshotUploader } from "@/components/ScreenshotUploader";
 import { Button, Card, CardTitle } from "@/components/ui";
 import { analyzerLabel } from "@/lib/analysis/pipeline";
 import { CATEGORY_LABELS, SENTIMENT_LABELS, type SentimentValue } from "@/lib/analysis/types";
@@ -255,6 +257,16 @@ async function ProjectDashboard({ params, searchParams }: PageProps<"/projects/[
           )}
         </Card>
       </div>
+
+      <Card id="screenshots">
+        <CardTitle hint="Destek talepleri ve hata bildirimleriyle gelen ekran görüntüleri. Sonraki adımda bu görsellerdeki arayüz öğeleri etiketlenecek.">
+          Ekran görüntüleri
+        </CardTitle>
+        <div className="space-y-4">
+          <ScreenshotUploader projectId={id} />
+          <ScreenshotGallery screenshots={data.screenshots} total={data.screenshotCount} />
+        </div>
+      </Card>
 
       <Card id="feedback">
         <CardTitle>Geri bildirimler</CardTitle>

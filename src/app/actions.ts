@@ -9,6 +9,9 @@ import { runAnalysis } from "@/lib/analysis/pipeline";
 import { normalizeEffort, riceScore } from "@/lib/analysis/rice";
 import { parseFeedbackCsv } from "@/lib/csv";
 import { db } from "@/lib/db";
+import { EXTENSIONS, readImageInfo } from "@/lib/image";
+import { MAX_SCREENSHOT_BYTES, MAX_SCREENSHOTS_PER_UPLOAD } from "@/lib/screenshot-limits";
+import { deleteProjectFiles, deleteStoredFile, saveScreenshotFile } from "@/lib/storage";
 
 export interface ActionState {
   ok: boolean;
@@ -33,6 +36,7 @@ export async function createProject(_prev: ActionState, formData: FormData): Pro
 
 export async function deleteProject(projectId: string) {
   await db.project.delete({ where: { id: projectId } });
+  await deleteProjectFiles(projectId);
   revalidatePath("/");
   redirect("/");
 }
@@ -87,4 +91,62 @@ export async function updateThemeEffort(themeId: string, formData: FormData) {
     data: { effort, riceScore: riceScore({ ...theme, effort }) },
   });
   revalidatePath(`/projects/${theme.projectId}`);
+}
+
+export async function uploadScreenshots(
+  projectId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) return { ok: false, message: "En az bir görsel seçin." };
+  if (files.length > MAX_SCREENSHOTS_PER_UPLOAD) {
+    return { ok: false, message: `Tek seferde en fazla ${MAX_SCREENSHOTS_PER_UPLOAD} görsel yüklenebilir.` };
+  }
+  const project = await db.project.findUnique({ where: { id: projectId }, select: { id: true } });
+  if (!project) return { ok: false, message: "Proje bulunamadı." };
+
+  let saved = 0;
+  const rejected: string[] = [];
+  for (const file of files) {
+    if (file.size > MAX_SCREENSHOT_BYTES) {
+      rejected.push(`${file.name}: 4 MB'tan büyük`);
+      continue;
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const info = readImageInfo(bytes);
+    if (!info) {
+      rejected.push(`${file.name}: PNG, JPEG veya WebP değil`);
+      continue;
+    }
+    const storagePath = await saveScreenshotFile(projectId, EXTENSIONS[info.format], bytes);
+    try {
+      await db.screenshot.create({
+        data: {
+          projectId,
+          storagePath,
+          originalName: file.name.slice(0, 200),
+          mimeType: info.mimeType,
+          width: info.width,
+          height: info.height,
+          sizeBytes: bytes.length,
+        },
+      });
+      saved++;
+    } catch (error) {
+      // Kayıt oluşmadıysa diskte sahipsiz dosya bırakma
+      await deleteStoredFile(storagePath);
+      throw error;
+    }
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+  const notes = rejected.length ? ` Atlananlar: ${rejected.join("; ")}.` : "";
+  return { ok: saved > 0, message: `${saved} ekran görüntüsü eklendi.${notes}` };
+}
+
+export async function deleteScreenshot(screenshotId: string) {
+  const screenshot = await db.screenshot.delete({ where: { id: screenshotId } });
+  await deleteStoredFile(screenshot.storagePath);
+  revalidatePath(`/projects/${screenshot.projectId}`);
 }

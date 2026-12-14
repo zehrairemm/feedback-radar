@@ -43,7 +43,18 @@ export async function getDashboard(projectId: string, filters: FeedbackFilters) 
     ...(filters.q && { text: { contains: filters.q, mode: "insensitive" } }),
   };
 
-  const [total, pending, bySentiment, byCategory, themes, feedback, filteredCount, lastRun] = await Promise.all([
+  const [
+    total,
+    pending,
+    bySentiment,
+    byCategory,
+    themes,
+    feedback,
+    filteredCount,
+    lastRun,
+    screenshots,
+    screenshotCount,
+  ] = await Promise.all([
     db.feedback.count({ where: { projectId } }),
     db.feedback.count({ where: { projectId, analyzedAt: null } }),
     db.feedback.groupBy({
@@ -71,6 +82,8 @@ export async function getDashboard(projectId: string, filters: FeedbackFilters) 
     }),
     db.feedback.count({ where }),
     db.analysisRun.findFirst({ where: { projectId }, orderBy: { startedAt: "desc" } }),
+    db.screenshot.findMany({ where: { projectId }, orderBy: { createdAt: "desc" }, take: 24 }),
+    db.screenshot.count({ where: { projectId } }),
   ]);
 
   const sentimentCounts = Object.fromEntries(SENTIMENTS.map((s) => [s, 0])) as Record<SentimentValue, number>;
@@ -103,6 +116,8 @@ export async function getDashboard(projectId: string, filters: FeedbackFilters) 
     feedback,
     filteredCount,
     lastRun,
+    screenshots,
+    screenshotCount,
   };
 }
 

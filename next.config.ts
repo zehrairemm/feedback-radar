@@ -1,8 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  experimental: {
+    // 8 görsel × 4 MB + multipart ek yükü (bkz. src/lib/screenshot-limits.ts)
+    serverActions: { bodySizeLimit: "33mb" },
+  },
+  images: {
+    // next/image yalnızca kendi ekran görüntüsü ucumuzu küçültüp yeniden boyutlandırsın
+    localPatterns: [{ pathname: "/api/screenshots/**", search: "" }],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

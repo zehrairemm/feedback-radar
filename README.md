@@ -35,6 +35,25 @@ text,source,rating,date
 
 Ayraç olarak virgül veya noktalı virgül, tarih olarak `GG.AA.YYYY` veya ISO biçimi kabul edilir; en fazla 2000 satır.
 
+## Ekran görüntüleri (geliştiriliyor)
+
+Destek talepleri ve hata bildirimlerinin önemli bir kısmı metinle değil ekran görüntüsüyle gelir: "şurası bozuk" yazıp
+ekranı paylaşırlar. Bu görseller analiz dışında kaldığında temalar eksik çıkar. Amaç, ekran görüntülerindeki arayüz
+öğelerini (buton, form alanı, menü…) bir nesne tespit modeliyle bulup şikâyetleri ekrandaki öğelerle eşleştirmek.
+
+Adımlar:
+
+- [x] Ekran görüntüsü yükleme ve galeri
+- [ ] Tarayıcıda kutu çizerek etiketleme, YOLO formatında dışa aktarma
+- [ ] Sentetik eğitim verisi: arayüz sayfaları üretip etiketleri DOM'dan otomatik çıkarma
+- [ ] Nesne tespit modeli: sentetik veriyle eğitim, elle etiketlenmiş gerçek görüntülerle doğrulama
+- [ ] Değerlendirme paneli: mAP, sınıf bazında hata analizi, modelin yanıldığı görseller
+- [ ] Tespit edilen öğeleri geri bildirim temalarıyla ilişkilendirme
+
+Yükleme tarafında dosya türüne uzantıdan ya da tarayıcının bildirdiği MIME tipinden değil, dosyanın ilk baytlarından
+karar verilir (`src/lib/image.ts`); boyutlar da ek bir kütüphane olmadan başlıktan okunur. Dosyalar diske sunucunun
+ürettiği adlarla yazılır, galeri `next/image` ile küçük ve tembel yüklenen önizlemeler gösterir.
+
 ## Mimari
 
 ```mermaid
@@ -95,12 +114,13 @@ bun dev
 `http://localhost:3000` → proje oluştur → **Örnek veriyi ekle** (kurgusal bir ders planlayıcı uygulaması için 60 yorum)
 → **Analizi başlat**.
 
-| Ortam değişkeni     | Açıklama                                   |
-| ------------------- | ------------------------------------------ |
-| `DATABASE_URL`      | PostgreSQL bağlantısı                      |
-| `ANTHROPIC_API_KEY` | Varsa analiz Claude ile yapılır            |
-| `ANALYZER`          | `claude` veya `heuristic` ile motoru zorla |
-| `ANTHROPIC_MODEL`   | Varsayılan `claude-opus-5-5`               |
+| Ortam değişkeni     | Açıklama                                                      |
+| ------------------- | ------------------------------------------------------------- |
+| `DATABASE_URL`      | PostgreSQL bağlantısı                                         |
+| `ANTHROPIC_API_KEY` | Varsa analiz Claude ile yapılır                               |
+| `ANALYZER`          | `claude` veya `heuristic` ile motoru zorla                    |
+| `ANTHROPIC_MODEL`   | Varsayılan `claude-opus-5-5`                                  |
+| `STORAGE_DIR`       | Yüklenen ekran görüntülerinin klasörü; varsayılan `./storage` |
 
 ## Komutlar
 
