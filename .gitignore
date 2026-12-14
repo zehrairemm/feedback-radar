@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Prisma client
 /src/generated
+
+# Yüklenen dosyalar (STORAGE_DIR)
+/storage
