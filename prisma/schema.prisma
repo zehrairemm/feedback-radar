@@ -38,6 +38,7 @@ model Project {
   feedback    Feedback[]
   themes      Theme[]
   runs        AnalysisRun[]
+  screenshots Screenshot[]
 }
 
 model Feedback {
@@ -99,4 +100,22 @@ model AnalysisRun {
   finishedAt    DateTime?
 
   @@index([projectId, startedAt])
+}
+
+/// Kullanıcıların geri bildirimle birlikte gönderdiği ekran görüntüleri.
+/// Dosyanın kendisi diskte (STORAGE_DIR) durur; burada yalnızca meta veri tutulur.
+model Screenshot {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// STORAGE_DIR'e göre göreli yol: screenshots/<projectId>/<uuid>.<uzantı>
+  storagePath  String   @unique
+  originalName String
+  mimeType     String
+  width        Int
+  height       Int
+  sizeBytes    Int
+  createdAt    DateTime @default(now())
+
+  @@index([projectId, createdAt])
 }
